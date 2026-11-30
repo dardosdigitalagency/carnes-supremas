@@ -193,8 +193,6 @@
   async function startAdmin() {
     const data = await CMS.list(); state.products = data.products; state.sheets = data.sheets;
     $('#loading').hidden = true; $('#login-view').hidden = true; $('#admin-app').hidden = false;
-    $('#connection-title').textContent = CMS.config.mode === 'local' ? (CMS.config.provider === 'neon' ? 'Neon conectado' : 'Modo local') : 'Supabase conectado';
-    $('#connection-detail').textContent = CMS.config.mode === 'local' ? (CMS.config.provider === 'neon' ? 'Catálogo compartido con el sitio' : 'Datos guardados en este equipo') : CMS.user?.user_metadata?.name || CMS.user?.email || 'Administrador autorizado';
     $('#logout').hidden = CMS.config.mode === 'local' && !CMS.config.localAuthRequired; renderLibrary();
   }
   $('#logout').addEventListener('click', async () => {
