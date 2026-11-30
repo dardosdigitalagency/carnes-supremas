@@ -298,6 +298,9 @@
   }
 
   root.CMS = Object.freeze({ init, login, logout, list, publicProducts, publicSheet, upload, saveEntry,
+    listUsers: () => adminRequest('users'),
+    createUser: (username, password) => adminRequest('users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }),
+    removeUser: username => adminRequest('users', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) }),
     saveProduct: async product => { await ensureAdmin(); return save('products', product, 'id'); },
     saveSheet: async sheet => { await ensureAdmin(); return save('technical_sheets', sheet, 'product_id'); },
     get config() { return Object.freeze({ ...config }); },

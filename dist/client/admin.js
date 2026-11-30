@@ -190,8 +190,58 @@
   $('#preview-button').addEventListener('click', preview); $('#preview-side-button').addEventListener('click', preview);
   document.querySelectorAll('[data-close-dialog]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.closeDialog).close()));
   window.addEventListener('beforeunload', event => { if (state.dirty) { event.preventDefault(); event.returnValue = ''; } });
+  const usersDialog = $('#users-dialog');
+  const userForm = $('#user-create');
+  const userFeedback = $('#users-feedback');
+  async function loadUsers() {
+    const { owner, editors } = await CMS.listUsers();
+    const list = $('#users-list');
+    list.replaceChildren();
+    for (const username of [owner, ...editors]) {
+      const row = document.createElement('li');
+      const name = document.createElement('strong');
+      name.textContent = username;
+      row.append(name);
+      if (username === owner) row.append('Administrador principal');
+      else {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'text-button danger';
+        remove.textContent = 'Quitar acceso';
+        remove.setAttribute('aria-label', 'Quitar acceso a ' + username);
+        remove.onclick = async () => {
+          if (!confirm('¿Quitar el acceso de ' + username + ' al administrador?')) return;
+          remove.disabled = true;
+          try { await CMS.removeUser(username); await loadUsers(); userFeedback.textContent = 'Acceso retirado.'; }
+          catch (error) { userFeedback.textContent = error.message; remove.disabled = false; }
+        };
+        row.append(remove);
+      }
+      list.append(row);
+    }
+  }
+  $('#manage-users').onclick = async () => {
+    userFeedback.textContent = '';
+    $('#users-list').replaceChildren();
+    usersDialog.showModal();
+    try { await loadUsers(); } catch (error) { userFeedback.textContent = error.message; }
+  };
+  usersDialog.addEventListener('close', () => userForm.reset());
+  userForm.onsubmit = async event => {
+    event.preventDefault();
+    const button = userForm.querySelector('button');
+    button.disabled = true;
+    try {
+      await CMS.createUser(userForm.elements.username.value, userForm.elements.password.value);
+      userForm.reset();
+      await loadUsers();
+      userFeedback.textContent = 'Usuario creado.';
+    } catch (error) { userFeedback.textContent = error.message; }
+    finally { button.disabled = false; }
+  };
   async function startAdmin() {
     const data = await CMS.list(); state.products = data.products; state.sheets = data.sheets;
+    $('#manage-users').hidden = !data.canManageUsers;
     $('#loading').hidden = true; $('#login-view').hidden = true; $('#admin-app').hidden = false;
     $('#logout').hidden = CMS.config.mode === 'local' && !CMS.config.localAuthRequired; renderLibrary();
   }

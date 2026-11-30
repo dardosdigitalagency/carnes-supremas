@@ -8,3 +8,10 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.btn{transition:background 150ms}.btn:active{transform:none}}
 
 .admin-brand img{display:block;width:120px;height:88px;object-fit:contain}@media(max-width:700px){.admin-brand img{width:90px;height:62px}}
+#manage-users{margin-left:auto;margin-right:16px}
+#users-list{padding:0;list-style:none;max-height:30vh;overflow:auto}
+#users-list li{padding:10px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);font-size:12px}
+#users-list strong{overflow-wrap:anywhere}
+#users-dialog{max-height:90svh;overflow:auto}
+#users-feedback{min-height:1.5em}
+@media(max-width:540px){.workspace-top:has(#manage-users:not([hidden]))>span{font-size:0}.workspace-top:has(#manage-users:not([hidden])) .top-slash{display:none}#manage-users{margin-right:8px}}
