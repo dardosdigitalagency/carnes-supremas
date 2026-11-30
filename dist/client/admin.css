@@ -15,3 +15,7 @@
 #users-dialog{max-height:90svh;overflow:auto}
 #users-feedback{min-height:1.5em}
 @media(max-width:540px){.workspace-top:has(#manage-users:not([hidden]))>span{font-size:0}.workspace-top:has(#manage-users:not([hidden])) .top-slash{display:none}#manage-users{margin-right:8px}}
+#users-list li{flex-wrap:wrap}
+#users-list li>div{flex:1 1 170px;min-width:0}
+#users-list small{display:block;color:var(--muted);overflow-wrap:anywhere}
+#user-create{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}

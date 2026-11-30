@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es-MX">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#181715"><title>Administrador · Carnes Supremas</title><link rel="stylesheet" href="admin.css?v=usuarios-1"><script src="cms-config.js" defer></script><script src="assets/cms/sheet-template.js" defer></script><script src="cms-api.js?v=usuarios-1" defer></script><script src="admin.js?v=usuarios-1" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#181715"><title>Administrador · Carnes Supremas</title><link rel="stylesheet" href="admin.css?v=usuarios-2"><script src="cms-config.js" defer></script><script src="assets/cms/sheet-template.js" defer></script><script src="cms-api.js?v=usuarios-2" defer></script><script src="admin.js?v=usuarios-2" defer></script></head>
 <body>
   <div id="loading" class="startup" role="status">Cargando tu catálogo…</div>
   <section id="login-view" class="login-view" hidden><div class="login-brand"><img src="/assets/logo-blanco.svg" alt="Carnes Supremas de Vallarta" width="240" height="176"></div><form id="login-form" class="login-form"><h1>Acceso al catálogo</h1><p>Inicia sesión para editar y publicar fichas técnicas.</p><label>Usuario o correo<input type="text" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Contraseña<input type="password" name="password" autocomplete="current-password" required minlength="6"></label><p id="login-error" class="error" role="alert"></p><button class="btn primary" type="submit">Iniciar sesión <span aria-hidden="true">→</span></button><a href="/">Volver al sitio</a></form></section>
@@ -31,10 +31,14 @@
     <div class="dialog-heading"><h2 id="users-title">Usuarios</h2><button type="button" class="icon-close" data-close-dialog="users-dialog" aria-label="Cerrar">×</button></div>
     <p>Los editores pueden crear y publicar fichas técnicas.</p>
     <ul id="users-list"></ul>
-    <form id="user-create"><h3>Nuevo editor</h3>
+    <button class="btn" id="new-editor" type="button">Nuevo editor</button>
+    <form id="user-create" hidden><h3 id="user-form-title">Nuevo editor</h3>
+      <label>Nombre completo<input name="name" required maxlength="120" autocomplete="off"></label>
+      <label>Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
       <label>Nombre de usuario<input name="username" required minlength="3" maxlength="80" pattern="[a-zA-Z0-9][a-zA-Z0-9._@\-]{2,79}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-      <label>Contraseña (mínimo 10 caracteres)<input name="password" type="password" required minlength="10" maxlength="1024" autocomplete="new-password"></label>
+      <label><span id="user-password-label">Contraseña (mínimo 10 caracteres)</span><input name="password" type="password" required minlength="10" maxlength="1024" autocomplete="new-password"></label>
       <button class="btn primary" type="submit">Crear usuario</button>
+      <button class="btn" id="cancel-user" type="button">Cancelar</button>
     </form><p id="users-feedback" role="status"></p>
   </dialog>
   <dialog id="new-product-dialog" class="product-dialog"><form id="new-product-form"><div class="dialog-heading"><h2>Nuevo producto</h2><button type="button" class="icon-close" data-close-dialog="new-product-dialog" aria-label="Cerrar">×</button></div><p>Después podrás agregar su imagen y crear una ficha técnica.</p><label>Nombre del producto<input name="name" required maxlength="160" placeholder="Ej. Pechuga de pollo"></label><label>Categoría<select name="category"><option value="res">Res</option><option value="cerdo">Cerdo</option><option value="pollo">Pollo</option><option value="premium">Premium</option></select></label><p id="new-product-error" class="error" role="alert"></p><button type="submit" class="btn primary">Crear producto y editar ficha</button></form></dialog>

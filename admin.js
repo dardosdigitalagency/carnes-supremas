@@ -193,17 +193,52 @@
   const usersDialog = $('#users-dialog');
   const userForm = $('#user-create');
   const userFeedback = $('#users-feedback');
+  let editingUser = null;
+  function showUserForm(profile) {
+    editingUser = profile;
+    userForm.reset();
+    userForm.hidden = false;
+    userFeedback.textContent = '';
+    for (const key of ['name', 'email', 'username']) userForm.elements[key].value = profile?.[key] || '';
+    userForm.elements.password.required = !profile;
+    $('#user-form-title').textContent = profile ? 'Editar usuario' : 'Nuevo editor';
+    $('#user-password-label').textContent = profile ? 'Nueva contraseña (deja en blanco para conservar la actual)' : 'Contraseña (mínimo 10 caracteres)';
+    userForm.querySelector('[type="submit"]').textContent = profile ? 'Guardar cambios' : 'Crear usuario';
+    userForm.elements.name.focus();
+  }
+  function closeUserForm() {
+    editingUser = null;
+    userForm.reset();
+    userForm.hidden = true;
+  }
+  $('#new-editor').onclick = () => showUserForm(null);
+  $('#cancel-user').onclick = closeUserForm;
   async function loadUsers() {
-    const { owner, editors } = await CMS.listUsers();
+    const { owner, profiles } = await CMS.listUsers();
     const list = $('#users-list');
     list.replaceChildren();
-    for (const username of [owner, ...editors]) {
+    for (const profile of [{ username: owner }, ...profiles]) {
+      const { username } = profile;
       const row = document.createElement('li');
       const name = document.createElement('strong');
-      name.textContent = username;
-      row.append(name);
+      const identity = document.createElement('div');
+      name.textContent = profile.name || username;
+      identity.append(name);
+      if (profile.name || profile.email) {
+        const detail = document.createElement('small');
+        detail.textContent = [username, profile.email].filter(Boolean).join(' · ');
+        identity.append(detail);
+      }
+      row.append(identity);
       if (username === owner) row.append('Administrador principal');
       else {
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn';
+        edit.textContent = 'Editar';
+        edit.setAttribute('aria-label', 'Editar a ' + username);
+        edit.onclick = () => showUserForm(profile);
+        row.append(edit);
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'text-button danger';
@@ -212,7 +247,7 @@
         remove.onclick = async () => {
           if (!confirm('¿Quitar el acceso de ' + username + ' al administrador?')) return;
           remove.disabled = true;
-          try { await CMS.removeUser(username); await loadUsers(); userFeedback.textContent = 'Acceso retirado.'; }
+          try { await CMS.removeUser(username); if (editingUser?.username === username) closeUserForm(); await loadUsers(); userFeedback.textContent = 'Acceso retirado.'; }
           catch (error) { userFeedback.textContent = error.message; remove.disabled = false; }
         };
         row.append(remove);
@@ -226,16 +261,19 @@
     usersDialog.showModal();
     try { await loadUsers(); } catch (error) { userFeedback.textContent = error.message; }
   };
-  usersDialog.addEventListener('close', () => userForm.reset());
+  usersDialog.addEventListener('close', closeUserForm);
   userForm.onsubmit = async event => {
     event.preventDefault();
     const button = userForm.querySelector('button');
     button.disabled = true;
     try {
-      await CMS.createUser(userForm.elements.username.value, userForm.elements.password.value);
-      userForm.reset();
+      const profile = Object.fromEntries(new FormData(userForm));
+      const message = editingUser ? 'Cambios guardados.' : 'Usuario creado.';
+      if (editingUser) Object.assign(profile, { previous: editingUser.username, revision: editingUser.revision });
+      await CMS.saveUser(profile);
+      closeUserForm();
       await loadUsers();
-      userFeedback.textContent = 'Usuario creado.';
+      userFeedback.textContent = message;
     } catch (error) { userFeedback.textContent = error.message; }
     finally { button.disabled = false; }
   };
